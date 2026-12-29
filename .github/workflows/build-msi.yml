@@ -1,0 +1,40 @@
+name: Build IPTV Checker MSI
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 1. Bundle Python, the app and the video preview component into one .exe
+      - name: Build EXE
+        run: |
+          pip install pyinstaller opencv-python-headless av
+          pyinstaller --onefile --windowed --name IPTVChecker --collect-all cv2 --collect-all av iptv_checker.py
+
+      # 2. The installer version comes from APP_VERSION inside iptv_checker.py
+      - name: Read app version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path iptv_checker.py -Pattern '^APP_VERSION = "([0-9.]+)"').Matches[0].Groups[1].Value
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      # 3. Wrap the .exe into an MSI installer
+      - name: Build MSI
+        run: |
+          dotnet tool install --global wix --version 4.0.5
+          wix build installer.wxs -arch x64 -d Version=${{ steps.ver.outputs.version }}.0 -o IPTVChecker-${{ steps.ver.outputs.version }}.msi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IPTVChecker-${{ steps.ver.outputs.version }}-msi
+          path: IPTVChecker-${{ steps.ver.outputs.version }}.msi
