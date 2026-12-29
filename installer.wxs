@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="IPTV Checker"
+           Manufacturer="IPTV Checker"
+           Version="$(Version)"
+           UpgradeCode="E6E39BD9-BA77-4F98-9C9C-C1085B7D97CD"
+           Scope="perMachine"
+           Compressed="yes">
+
+    <!-- Installing a newer build replaces the old one automatically -->
+    <MajorUpgrade DowngradeErrorMessage="A newer version of IPTV Checker is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- C:\Program Files\IPTV Checker -->
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="IPTV Checker">
+        <Component Id="AppExeComponent" Guid="*">
+          <File Id="AppExe" Source="dist\IPTVChecker.exe" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <!-- Start menu shortcut -->
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuComponent" Guid="*">
+        <Shortcut Id="StartMenuShortcut" Name="IPTV Checker"
+                  Description="Check IPTV links, Stalker portals and Xtream logins"
+                  Target="[INSTALLFOLDER]IPTVChecker.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\IPTVLinkChecker" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <!-- Desktop shortcut -->
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopComponent" Guid="*">
+        <Shortcut Id="DesktopShortcut" Name="IPTV Checker"
+                  Target="[INSTALLFOLDER]IPTVChecker.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\IPTVLinkChecker" Name="DesktopShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="IPTV Checker" Level="1">
+      <ComponentRef Id="AppExeComponent" />
+      <ComponentRef Id="StartMenuComponent" />
+      <ComponentRef Id="DesktopComponent" />
+    </Feature>
+  </Package>
+</Wix>
